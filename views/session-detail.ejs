@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 16px; }
+        .btn { padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; display: inline-block; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .status-ready { background: #d1fae5; color: #065f46; }
+        .status-qr { background: #dbeafe; color: #1e40af; }
+        .status-init { background: #fef3c7; color: #92400e; }
+        .status-error { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="margin-bottom: 24px;">
+            <a href="/" class="btn btn-secondary">← Kembali ke Dashboard</a>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 16px;">📱 Session: <%= sessionId %></h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <strong>Status:</strong>
+                    <span class="status-badge status-<%= sessionData.status === 'ready' ? 'ready' : sessionData.status === 'qr_ready' ? 'qr' : 'init' %>">
+                        <%= sessionData.status %>
+                    </span>
+                </div>
+                <div>
+                    <strong>Ready:</strong> <%= sessionData.ready ? '✅ Yes' : '❌ No' %>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <% if (!hasActiveToken) { %>
+                    <a href="/session/<%= sessionId %>/generate-token" class="btn btn-success">🔑 Generate Token</a>
+                <% } %>
+                <% if (sessionData.ready) { %>
+                    <a href="/session/<%= sessionId %>/test-message" class="btn btn-primary">📤 Test Message</a>
+                <% } %>
+                <a href="http://localhost:3000/session/<%= sessionId %>" target="_blank" class="btn btn-secondary">🔗 WA Gateway</a>
+            </div>
+        </div>
+
+        <% if (tokenData) { %>
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">🔑 Active Token</h3>
+                
+                <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>Token:</strong>
+                                <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px; font-size: 12px;">
+                                    <%= tokenData.token %>
+                                </code>
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>Limit:</strong> <%= tokenData.limit %> pesan
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>Used:</strong> <%= tokenData.used %> pesan
+                            </div>
+                        </div>
+                        <div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>Remaining:</strong> 
+                                <span style="color: <%= (tokenData.limit - tokenData.used) > 10 ? '#059669' : '#dc2626' %>; font-weight: bold;">
+                                    <%= tokenData.limit - tokenData.used %> pesan
+                                </span>
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>Expires:</strong> <%= new Date(tokenData.expiresAt).toLocaleString('id-ID') %>
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>Status:</strong>
+                                <span class="status-badge <%= tokenData.isActive && new Date() < new Date(tokenData.expiresAt) ? 'status-ready' : 'status-error' %>">
+                                    <%= tokenData.isActive && new Date() < new Date(tokenData.expiresAt) ? 'Active' : 'Inactive' %>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (tokenData.isActive && new Date() < new Date(tokenData.expiresAt)) { %>
+                    <form method="POST" action="/session/<%= sessionId %>/token/<%= tokenData.token %>/deactivate" style="display: inline;">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Yakin ingin menonaktifkan token ini?')">
+                            🚫 Deactivate Token
+                        </button>
+                    </form>
+                <% } %>
+            </div>
+        <% } %>
+
+        <% if (tokenHistory && tokenHistory.length > 0) { %>
+            <div class="card">
+                <h3 style="margin-bottom: 16px;">📊 Token History</h3>
+                
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f8fafc;">
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb;">Token</th>
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb;">Limit</th>
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb;">Used</th>
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb;">Status</th>
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb;">Created</th>
+                                <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb;">Expires</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% tokenHistory.forEach(token => { %>
+                                <tr>
+                                    <td style="padding: 8px; border-bottom: 1px solid #f3f4f6;">
+                                        <code style="font-size: 11px;"><%= token.token.substring(0, 16) %>...</code>
+                                    </td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #f3f4f6;"><%= token.limit %></td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #f3f4f6;"><%= token.used %></td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #f3f4f6;">
+                                        <span class="status-badge <%= token.isActive && new Date() < new Date(token.expiresAt) ? 'status-ready' : 'status-error' %>">
+                                            <%= token.isActive && new Date() < new Date(token.expiresAt) ? 'Active' : 'Inactive' %>
+                                        </span>
+                                    </td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-size: 12px;">
+                                        <%= new Date(token.createdAt).toLocaleDateString('id-ID') %>
+                                    </td>
+                                    <td style="padding: 8px; border-bottom: 1px solid #f3f4f6; font-size: 12px;">
+                                        <%= new Date(token.expiresAt).toLocaleDateString('id-ID') %>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <% } %>
+    </div>
+
+    <script>
+        // Handle alerts
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('success')) {
+            const messages = {
+                'token_generated': 'Token berhasil dibuat!',
+                'message_sent': 'Pesan berhasil dikirim!',
+                'token_deactivated': 'Token berhasil dinonaktifkan!'
+            };
+            alert('✅ ' + (messages[urlParams.get('success')] || 'Operasi berhasil!'));
+        }
+        if (urlParams.get('error')) {
+            const messages = {
+                'generate_failed': 'Gagal membuat token!',
+                'send_failed': 'Gagal mengirim pesan!',
+                'deactivate_failed': 'Gagal menonaktifkan token!'
+            };
+            alert('❌ ' + (messages[urlParams.get('error')] || 'Terjadi kesalahan!'));
+        }
+    </script>
+</body>
+</html>

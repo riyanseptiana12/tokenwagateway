@@ -1,0 +1,84 @@
+<% layout('layout') -%>
+
+<div style="margin-bottom: 24px;">
+    <a href="/session/<%= sessionId %>" class="btn btn-secondary">← Kembali ke Session</a>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 16px;">📤 Test Message untuk Session: <%= sessionId %></h2>
+    
+    <% if (tokenData) { %>
+        <div style="background: #d1fae5; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+            <strong>Token Active:</strong> <%= tokenData.limit - tokenData.used %> pesan tersisa
+        </div>
+    <% } else { %>
+        <div style="background: #fee2e2; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+            <strong>⚠️ Tidak ada token aktif!</strong> Generate token terlebih dahulu.
+        </div>
+    <% } %>
+    
+    <form method="POST" action="/session/<%= sessionId %>/test-message">
+        <div class="form-group">
+            <label for="phoneNumber">Nomor WhatsApp *</label>
+            <input type="text" id="phoneNumber" name="phoneNumber" required placeholder="08123456789">
+            <small style="color: #6b7280;">Format: 08xxx atau 62xxx</small>
+        </div>
+
+        <div class="form-group">
+            <label for="messageType">Jenis Pesan</label>
+            <select id="messageType" name="messageType" onchange="toggleMessageType()">
+                <option value="text">Pesan Teks</option>
+                <option value="template">Template Message</option>
+            </select>
+        </div>
+
+        <div id="textMessage" class="form-group">
+            <label for="message">Pesan</label>
+            <textarea id="message" name="message" rows="4" placeholder="Tulis pesan Anda di sini..."></textarea>
+        </div>
+
+        <div id="templateMessage" style="display: none;">
+            <div class="form-group">
+                <label for="template">Template</label>
+                <select id="template" name="template">
+                    <option value="klinik.antrian">Klinik - Antrian</option>
+                    <option value="klinik.reminder">Klinik - Reminder</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="templateData">Template Data (JSON)</label>
+                <textarea id="templateData" name="templateData" rows="8" placeholder='{"klinikName": "Klinik Sehat", "nomorAntrian": "A001", ...}'>{
+  "klinikName": "Klinik Sehat Medika",
+  "nomorAntrian": "A015",
+  "waktuPerkiraan": "10.30 WIB",
+  "tanggal": "25 Juli 2025",
+  "kontakKlinik": "0812-XXXX-XXXX"
+}</textarea>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary" <%= !tokenData ? 'disabled' : '' %>>📤 Kirim Pesan</button>
+            <a href="/session/<%= sessionId %>" class="btn btn-secondary">Batal</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleMessageType() {
+    const messageType = document.getElementById('messageType').value;
+    const textMessage = document.getElementById('textMessage');
+    const templateMessage = document.getElementById('templateMessage');
+    
+    if (messageType === 'template') {
+        textMessage.style.display = 'none';
+        templateMessage.style.display = 'block';
+        document.getElementById('message').required = false;
+    } else {
+        textMessage.style.display = 'block';
+        templateMessage.style.display = 'none';
+        document.getElementById('message').required = true;
+    }
+}
+</script>

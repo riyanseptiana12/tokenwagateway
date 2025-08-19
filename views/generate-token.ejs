@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 16px; }
+        .btn { padding: 8px 16px; border-radius: 6px; text-decoration: none; font-size: 14px; border: none; cursor: pointer; display: inline-block; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 4px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="margin-bottom: 24px;">
+            <a href="/token-dashboard" class="btn btn-secondary">← Kembali ke Dashboard</a>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 16px;">🔑 Generate Token untuk Session: <%= sessionId %></h2>
+            
+            <form method="POST" action="/session/<%= sessionId %>/generate-token">
+                <div class="form-group">
+                    <label for="limit">Limit Pesan *</label>
+                    <input type="number" id="limit" name="limit" required min="1" max="10000" value="100">
+                    <small style="color: #6b7280;">Jumlah maksimal pesan yang bisa dikirim dengan token ini</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiryHours">Masa Berlaku (Jam)</label>
+                    <select id="expiryHours" name="expiryHours">
+                        <option value="1">1 Jam</option>
+                        <option value="6">6 Jam</option>
+                        <option value="12">12 Jam</option>
+                        <option value="24" selected>24 Jam (1 Hari)</option>
+                        <option value="72">72 Jam (3 Hari)</option>
+                        <option value="168">168 Jam (1 Minggu)</option>
+                        <option value="720">720 Jam (1 Bulan)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Deskripsi (Opsional)</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Contoh: Token untuk sistem antrian klinik"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 12px;">
+                    <button type="submit" class="btn btn-success">🔑 Generate Token</button>
+                    <a href="/token-dashboard" class="btn btn-secondary">Batal</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 12px;">ℹ️ Informasi</h3>
+            <ul style="color: #6b7280; font-size: 14px; line-height: 1.6;">
+                <li>Token akan otomatis dikirim ke WhatsApp Gateway</li>
+                <li>Setiap pengiriman pesan akan mengurangi limit token</li>
+                <li>Token yang expired atau habis limit tidak bisa digunakan</li>
+                <li>Anda bisa membuat token baru kapan saja</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
